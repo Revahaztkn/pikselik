@@ -1,0 +1,83 @@
+html, body { height: 100%; overflow: hidden; }
+body { display: flex; flex-direction: column; height: 100dvh; }
+#app { position: relative; flex: 1; min-height: 0; background: var(--ground); }
+#stage { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+
+#mask { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; opacity: 0; pointer-events: none; }
+/* Boya yalnızca fırça açıkken görünür, kayda girmez. */
+#mask.on { opacity: 0.35; pointer-events: auto; touch-action: none; cursor: crosshair; }
+
+.bar { position: absolute; z-index: 1; inset: 12px var(--edge) auto; display: flex; flex-wrap: wrap; align-items: center; gap: var(--gap) 16px; }
+.group { display: flex; gap: 2px; }
+.end { margin-inline-start: auto; }
+.deck { position: absolute; z-index: 1; left: var(--edge); right: var(--edge); top: 64px; display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: center; pointer-events: none; }
+.deck > * { pointer-events: auto; }
+/* Koyu zemin: tuşlar aynı renkteki görüntünün üstünde de seçilir. */
+.pads { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--ink); }
+.pad { --c: var(--paper); height: 52px; padding: 0 16px; background: var(--c); font-weight: 700; font-size: 18px; display: inline-flex; align-items: center; gap: 10px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+.pad.on { z-index: 1; position: relative; }
+kbd { font: inherit; font-size: 13px; font-weight: 600; min-width: 22px; padding: 2px 5px; text-align: center; background: var(--ink); color: var(--paper); }
+[data-effect="uzat"] { --c: var(--orange); }
+[data-effect="akit"] { --c: var(--pink); }
+[data-effect="kopar"] { --c: var(--lemon); }
+[data-effect="parazit"] { --c: var(--orange); }
+[data-effect="geri"] { --c: var(--pink); }
+[data-effect="renk"], [data-effect="negatif"] { --c: var(--lemon); }
+#photo, #brush { --c: var(--sky); }
+#rhythm { --c: var(--mint); }
+#record { --c: var(--red); color: var(--paper); font-variant-numeric: tabular-nums; }
+/* Basılan tuş, ekrandaki bloklar gibi aşağı doğru iz bırakır. */
+.pad.on, .pad:active {
+  outline: 3px solid var(--ink); outline-offset: -3px;
+  box-shadow: 4px 8px 0 -1px var(--c), 7px 16px 0 -4px var(--c), 9px 25px 0 -8px var(--c);
+}
+.pad:focus-visible { outline: 3px solid var(--paper); outline-offset: 2px; }
+.tray { display: flex; align-items: center; gap: 2px; min-height: 40px; background: var(--ink); color: var(--paper); font-weight: 600; }
+.tray span { padding-inline: 14px 10px; }
+.tray input { width: 110px; margin: 0 12px; accent-color: var(--pink); }
+.strength { display: flex; align-items: center; gap: 10px; height: 40px; padding: 0 14px; background: var(--ink); color: var(--paper); font-weight: 600; }
+.strength input { width: 130px; accent-color: var(--orange); }
+
+
+.start { position: absolute; z-index: 1; inset-inline-start: var(--edge); bottom: max(20px, env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: var(--gap); max-width: 560px; }
+.start .big { min-height: 72px; }
+.start .big:first-child { font-size: 26px; }
+.start p { background: var(--ink); color: var(--paper); padding: 10px 14px; line-height: 1.4; max-width: 460px; }
+
+/* Koyu çerçeve her tuşun kendinde: satır kırılınca boş bant kalmaz. */
+@media (min-width: 761px) and (pointer: fine) {
+  .pads { gap: 0; padding: 0 3px 3px 0; background: none; }
+  .pad { height: 54px; padding: 0 9px; gap: 7px; font-size: 16px; border: 3px solid var(--ink); margin: 0 -3px -3px 0; }
+  .pad.on, .pad:active { outline-offset: -6px; }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  kbd { display: none; }
+  .deck { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); }
+  .pads { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
+  .pad { justify-content: center; padding: 0 2px; font-size: 15px; line-height: 1.05; }
+  .tray { width: 100%; }
+  .tray .key { flex: 1; padding: 0 4px; }
+  .deck { gap: 8px; }
+  .strength { width: 100%; }
+  .strength input { flex: 1; }
+  .start { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 290px); inset-inline-end: var(--edge); }
+  .start .big:first-child, .start .second { min-height: 60px; font-size: 20px; padding: 0 18px; }
+  /* Fırça araçları açılınca tuşlar bir sıra yükselir. */
+  .deck:has(#brush-tools:not([hidden])) ~ .start { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 340px); }
+  /* Altta tuşlar var; bildirim onları örtmesin. */
+  #notice { bottom: auto; top: 116px; }
+}
+/* Yan tutulan telefon: tuşlar iki sırada kalsın. */
+@media (pointer: coarse) and (max-height: 500px) {
+  .pads { grid-template-columns: repeat(6, 1fr); }
+  .pad { height: 40px; }
+  .tray, .strength { width: auto; flex: 1; }
+  .start { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 150px); }
+  .start p { display: none; }
+}
+@media (max-width: 760px) {
+  .bar { gap: 6px; }
+  .key { padding: 0 8px; font-size: 14px; }
+  .pad.on, .pad:active { box-shadow: 3px 5px 0 -1px var(--c), 5px 9px 0 -3px var(--c); }
+  #full { display: none; }
+}

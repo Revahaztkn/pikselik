@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pikselik Stüdyo</title>
+    <meta name="description" content="Klipleri sıraya diz, kare kare erit, MP4 olarak al." />
+    <meta name="theme-color" content="#2417c9" />
+    <link rel="icon" href="./favicon.svg" />
+  </head>
+  <body data-page="studio" data-title="title.studio">
+    <header id="site"></header>
+    <main class="studio">
+      <section class="panel files" aria-labelledby="files-title">
+        <h1 id="files-title" data-i18n="st.files"></h1>
+        <button class="big" id="add" data-i18n="st.add"></button>
+        <p class="hint" id="no-files" data-i18n="st.noFiles"></p>
+        <ul id="media"></ul>
+        <h2 data-i18n="st.size"></h2>
+        <div class="sizes">
+          <button class="key" data-size="854x480">480p</button>
+          <button class="key" data-size="1280x720">720p</button>
+          <button class="key" data-size="1920x1080">1080p</button>
+          <button class="key" data-size="3840x2160">4K</button>
+          <button class="key" id="rotate" data-i18n="st.flip"></button>
+        </div>
+        <form id="size" class="sizes">
+          <input id="width" type="number" min="64" max="3840" step="2" required data-i18n-label="st.width" />
+          <span aria-hidden="true">x</span>
+          <input id="height" type="number" min="64" max="3840" step="2" required data-i18n-label="st.height" />
+          <button class="key" data-i18n="st.apply"></button>
+        </form>
+        <h2 data-i18n="st.sound"></h2>
+        <p class="hint" id="sound-name"></p>
+        <div class="sizes">
+          <button class="key" id="sound-add" data-i18n="st.soundAdd"></button>
+          <button class="key" id="cut" data-i18n="st.cut" hidden></button>
+          <button class="key" id="sound-remove" data-i18n="st.soundRemove" hidden></button>
+        </div>
+        <div id="music-volume" hidden></div>
+      </section>
+
+      <section class="panel view" data-i18n-label="st.preview">
+        <canvas id="preview"></canvas>
+        <div class="transport">
+          <button class="key" id="play"></button>
+          <input id="position" type="range" min="0" max="0" value="0" data-i18n-label="st.position" />
+          <output id="clock"></output>
+          <button class="key" id="cancel" data-i18n="st.cancel" hidden></button>
+          <button class="key" id="export-gif"></button>
+          <button class="big" id="export"></button>
+        </div>
+      </section>
+
+      <section class="panel line" aria-labelledby="line-title">
+        <div class="line-head">
+          <h2 id="line-title" data-i18n="st.timeline"></h2>
+          <button class="key" id="undo" title="Ctrl+Z" data-i18n="st.undo"></button>
+          <button class="key" id="redo" title="Ctrl+Y" data-i18n="st.redo"></button>
+          <button class="key" id="new" data-i18n="st.new"></button>
+          <span id="saved" role="status"></span>
+        </div>
+        <p class="hint" id="empty" data-i18n="st.empty"></p>
+        <ol id="strip"></ol>
+        <div id="inspector" hidden></div>
+      </section>
+    </main>
+
+    <dialog id="result" aria-labelledby="result-title">
+      <h2 id="result-title"></h2>
+      <video id="result-video" controls loop playsinline></video>
+      <img id="result-gif" alt="" hidden />
+      <div class="row">
+        <a class="big" id="download" data-i18n="result.download"></a>
+        <button class="big second" id="discard" data-i18n="result.close"></button>
+      </div>
+      <p id="result-note" role="status"></p>
+    </dialog>
+    <input id="files" type="file" accept="video/*,image/*" multiple hidden />
+    <input id="sound-file" type="file" accept="audio/*,video/*" hidden />
+    <script type="module" src="/src/studio/main.ts"></script>
+  </body>
+</html>

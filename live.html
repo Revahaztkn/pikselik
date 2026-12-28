@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pikselik Canlı</title>
+    <meta name="description" content="Kameranı, videonu ya da ekranını canlı erit ve kaydet." />
+    <meta name="theme-color" content="#2417c9" />
+    <link rel="icon" href="./favicon.svg" />
+  </head>
+  <body data-page="live" data-title="title.live">
+    <header id="site"></header>
+    <main id="app">
+      <canvas id="stage"></canvas>
+      <canvas id="mask"></canvas>
+
+      <div class="bar">
+        <div class="group" role="group" data-i18n-label="src.label">
+          <button class="key" data-source="camera" aria-pressed="false" data-i18n="src.camera"></button>
+          <button class="key" data-source="video" aria-pressed="false" data-i18n="src.video"></button>
+          <button class="key" data-source="screen" aria-pressed="false" data-i18n="src.screen"></button>
+        </div>
+        <div class="group end">
+          <button class="key" id="flip" hidden data-i18n="live.flip"></button>
+          <button class="key" id="full" data-i18n="live.full"></button>
+          <button class="key" id="open-settings" data-i18n="live.settings"></button>
+        </div>
+      </div>
+
+      <section class="deck" data-i18n-label="live.fx">
+        <div class="pads">
+          <button class="pad" data-effect="uzat" aria-pressed="false" data-i18n-title="tip.uzat"><span data-i18n="fx.uzat"></span> <kbd data-key="uzat"></kbd></button>
+          <button class="pad" data-effect="akit" aria-pressed="false" data-i18n-title="tip.akit"><span data-i18n="fx.akit"></span> <kbd data-key="akit"></kbd></button>
+          <button class="pad" data-effect="kopar" aria-pressed="false" data-i18n-title="tip.kopar"><span data-i18n="fx.kopar"></span> <kbd data-key="kopar"></kbd></button>
+          <button class="pad" data-effect="parazit" aria-pressed="false" data-i18n-title="tip.parazit"><span data-i18n="fx.parazit"></span> <kbd data-key="parazit"></kbd></button>
+          <button class="pad" data-effect="geri" aria-pressed="false" data-i18n-title="tip.geri"><span data-i18n="fx.geri"></span> <kbd data-key="geri"></kbd></button>
+          <button class="pad" data-effect="renk" aria-pressed="false" data-i18n-title="tip.renk"><span data-i18n="fx.renk"></span> <kbd data-key="renk"></kbd></button>
+          <button class="pad" data-effect="negatif" aria-pressed="false" data-i18n-title="tip.negatif"><span data-i18n="fx.negatif"></span> <kbd data-key="negatif"></kbd></button>
+          <button class="pad" id="clean" data-i18n-title="tip.clean"><span data-i18n="fx.clean"></span> <kbd data-key="clean"></kbd></button>
+          <button class="pad" id="photo" data-i18n-title="tip.photo"><span data-i18n="fx.photo"></span> <kbd data-key="photo"></kbd></button>
+          <button class="pad" id="brush" aria-pressed="false" data-i18n-title="tip.brush"><span data-i18n="fx.brush"></span> <kbd data-key="brush"></kbd></button>
+          <button class="pad" id="rhythm" aria-pressed="false" data-i18n-title="tip.rhythm"><span data-i18n="fx.rhythm"></span> <kbd data-key="rhythm"></kbd></button>
+          <button class="pad" id="record" aria-pressed="false"><span></span> <kbd data-key="record"></kbd></button>
+        </div>
+        <div class="tray" role="group" aria-labelledby="presets-title">
+          <span id="presets-title" data-i18n="pre.title"></span>
+          <button class="key" data-preset="ruya" aria-pressed="false" data-i18n="pre.ruya" data-i18n-title="tip.ruya"></button>
+          <button class="key" data-preset="cokus" aria-pressed="false" data-i18n="pre.cokus" data-i18n-title="tip.cokus"></button>
+          <button class="key" data-preset="klip" aria-pressed="false" data-i18n="pre.klip" data-i18n-title="tip.klip"></button>
+        </div>
+        <label class="strength"><span data-i18n="fx.strength"></span> <input id="strength" type="range" min="2" max="12" value="4" /></label>
+        <div class="tray" id="brush-tools" role="group" data-i18n-label="fx.brush" hidden>
+          <button class="key" id="brush-paint" aria-pressed="true" data-i18n="brush.paint"></button>
+          <button class="key" id="brush-erase" aria-pressed="false" data-i18n="brush.erase"></button>
+          <button class="key" id="brush-clear" data-i18n="brush.clear"></button>
+          <input id="brush-size" type="range" min="1" max="16" value="5" data-i18n-label="brush.size" />
+        </div>
+      </section>
+
+      <section id="start" class="start">
+        <button class="big" id="start-camera" data-i18n="live.start"></button>
+        <button class="big second" id="start-video" data-i18n="live.pick"></button>
+        <p data-i18n="live.hint"></p>
+      </section>
+
+    </main>
+
+    <dialog id="settings" aria-labelledby="settings-title">
+      <form method="dialog">
+        <h2 id="settings-title" data-i18n="live.settings"></h2>
+        <label><span data-i18n="set.format"></span>
+          <select id="format">
+            <option value="auto" data-i18n="set.auto"></option>
+            <option value="0.5625" data-i18n="set.tall"></option>
+            <option value="1" data-i18n="set.square"></option>
+            <option value="1.7778" data-i18n="set.wide"></option>
+          </select>
+        </label>
+        <label><span data-i18n="set.blocks"></span>
+          <select id="blocks">
+            <option value="1280" data-i18n="set.fine"></option>
+            <option value="864" selected data-i18n="set.medium"></option>
+            <option value="480" data-i18n="set.coarse"></option>
+          </select>
+        </label>
+        <label class="check"><input id="melt" type="checkbox" checked /> <span data-i18n="set.melt"></span></label>
+        <label class="check"><input id="mic" type="checkbox" checked /> <span data-i18n="set.mic"></span></label>
+        <label class="check"><input id="mirror" type="checkbox" checked /> <span data-i18n="set.mirror"></span></label>
+        <button class="big" data-i18n="ok"></button>
+      </form>
+    </dialog>
+
+    <dialog id="result" aria-labelledby="result-title">
+      <h2 id="result-title" data-i18n="result.title"></h2>
+      <video id="result-video" controls loop playsinline></video>
+      <div class="row">
+        <a class="big" id="download" data-i18n="result.download"></a>
+        <button class="big second" id="gif"></button>
+        <button class="big second" id="share" hidden data-i18n="result.share"></button>
+        <button class="big second" id="discard" data-i18n="result.close"></button>
+      </div>
+      <p id="result-note" role="status"></p>
+    </dialog>
+
+    <input id="video-file" type="file" accept="video/*" hidden />
+    <input id="photo-file" type="file" accept="image/*" hidden />
+    <script type="module" src="/src/live.ts"></script>
+  </body>
+</html>

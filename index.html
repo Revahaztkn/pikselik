@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Pikselik: videonu tarayıcıda erit</title>
+    <meta name="description" content="Tarayıcıda çalışan datamosh aracı. Kameranı canlı erit ya da kliplerini stüdyoda kare kare boz. Görüntün cihazından çıkmaz." />
+    <meta name="theme-color" content="#2417c9" />
+    <link rel="icon" href="./favicon.svg" />
+  </head>
+  <body data-page="home" data-title="title.home">
+    <header id="site"></header>
+    <main>
+      <section class="hero">
+        <canvas id="hero" aria-hidden="true"></canvas>
+        <div class="hero-text">
+          <h1 data-i18n="home.head"></h1>
+          <p data-i18n="home.lead"></p>
+          <div class="row">
+            <a class="big" href="./studio.html" data-i18n="home.openStudio"></a>
+            <a class="big second" href="./live.html" data-i18n="home.openLive"></a>
+          </div>
+        </div>
+      </section>
+      <section class="mosaic">
+        <video class="tile" src="/ornek/deniz.mp4" muted loop playsinline aria-hidden="true"></video>
+        <article class="card lemon">
+          <h2 data-i18n="home.what"></h2>
+          <p data-i18n="home.what1"></p>
+          <p data-i18n="home.what2"></p>
+        </article>
+        <video class="tile" src="/ornek/sehir.mp4" muted loop playsinline aria-hidden="true"></video>
+        <article class="card pink">
+          <h2 data-i18n="home.which"></h2>
+          <p data-i18n="home.which1"></p>
+          <p data-i18n="home.which2"></p>
+        </article>
+        <video class="tile" src="/ornek/yuz.mp4" muted loop playsinline aria-hidden="true"></video>
+        <article class="card mint">
+          <h2 data-i18n="home.where"></h2>
+          <p data-i18n="home.where1"></p>
+        </article>
+        <article class="card orange">
+          <h2 data-i18n="home.need"></h2>
+          <p data-i18n="home.need1"></p>
+        </article>
+        <video class="tile" src="/ornek/cicek.mp4" muted loop playsinline aria-hidden="true"></video>
+        <article class="card sky">
+          <h2 data-i18n="home.bug"></h2>
+          <p data-i18n="home.bug1"></p>
+          <p><a id="bug-link" data-i18n="nav.bug"></a></p>
+        </article>
+      </section>
+    </main>
+    <script type="module" src="/src/home.ts"></script>
+  </body>
+</html>

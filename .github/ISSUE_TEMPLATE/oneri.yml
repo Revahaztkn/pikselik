@@ -1,0 +1,9 @@
+name: Özellik öner / Suggest a feature
+description: Pikselik'te görmek istediğin bir şey / Something you want to see in Pikselik
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Ne yapabilmek istiyorsun? / What do you want to be able to do?
+    validations: { required: true }

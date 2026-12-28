@@ -1,0 +1,27 @@
+name: Hata bildir / Report a bug
+description: Pikselik beklendiği gibi çalışmadı / Pikselik did not work as expected
+labels: [bug]
+body:
+  - type: dropdown
+    id: page
+    attributes:
+      label: Hangi bölüm? / Which part?
+      options: [Canlı / Live, Stüdyo / Studio, Ana sayfa / Home]
+    validations: { required: true }
+  - type: textarea
+    id: what
+    attributes:
+      label: Ne oldu? / What happened?
+      description: Ne yaptığını ve ne beklediğini yaz. / Tell us what you did and what you expected.
+    validations: { required: true }
+  - type: input
+    id: device
+    attributes:
+      label: Cihaz ve tarayıcı / Device and browser
+      placeholder: iPhone 15, Safari 26
+    validations: { required: true }
+  - type: textarea
+    id: extra
+    attributes:
+      label: Ekran görüntüsü ya da video / Screenshot or video
+      description: Bu sayfa herkese açık, özel görüntü ekleme. / This page is public, do not attach private footage.
