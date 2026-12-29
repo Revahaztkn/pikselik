@@ -32,6 +32,7 @@ export const ru: Texts = {
   "src.screen": "Экран",
   "live.flip": "Сменить камеру",
   "live.full": "Во весь экран",
+  "live.tools": "Ещё",
   "live.settings": "Настройки",
   "live.fx": "Эффекты",
   "fx.uzat": "Тянуть",

@@ -15,7 +15,7 @@
       <canvas id="mask"></canvas>
 
       <div class="bar">
-        <div class="group" role="group" data-i18n-label="src.label">
+        <div class="group" id="sources" role="group" data-i18n-label="src.label">
           <button class="key" data-source="camera" aria-pressed="false" data-i18n="src.camera"></button>
           <button class="key" data-source="video" aria-pressed="false" data-i18n="src.video"></button>
           <button class="key" data-source="screen" aria-pressed="false" data-i18n="src.screen"></button>
@@ -28,7 +28,7 @@
       </div>
 
       <section class="deck" data-i18n-label="live.fx">
-        <div class="pads">
+        <div class="pads" id="pads">
           <button class="pad" data-effect="uzat" aria-pressed="false" data-i18n-title="tip.uzat"><span data-i18n="fx.uzat"></span> <kbd data-key="uzat"></kbd></button>
           <button class="pad" data-effect="akit" aria-pressed="false" data-i18n-title="tip.akit"><span data-i18n="fx.akit"></span> <kbd data-key="akit"></kbd></button>
           <button class="pad" data-effect="kopar" aria-pressed="false" data-i18n-title="tip.kopar"><span data-i18n="fx.kopar"></span> <kbd data-key="kopar"></kbd></button>
@@ -42,7 +42,7 @@
           <button class="pad" id="rhythm" aria-pressed="false" data-i18n-title="tip.rhythm"><span data-i18n="fx.rhythm"></span> <kbd data-key="rhythm"></kbd></button>
           <button class="pad" id="record" aria-pressed="false"><span></span> <kbd data-key="record"></kbd></button>
         </div>
-        <div class="tray" role="group" aria-labelledby="presets-title">
+        <div class="tray" id="presets" role="group" aria-labelledby="presets-title">
           <span id="presets-title" data-i18n="pre.title"></span>
           <button class="key" data-preset="ruya" aria-pressed="false" data-i18n="pre.ruya" data-i18n-title="tip.ruya"></button>
           <button class="key" data-preset="cokus" aria-pressed="false" data-i18n="pre.cokus" data-i18n-title="tip.cokus"></button>
@@ -54,6 +54,11 @@
           <button class="key" id="brush-erase" aria-pressed="false" data-i18n="brush.erase"></button>
           <button class="key" id="brush-clear" data-i18n="brush.clear"></button>
           <input id="brush-size" type="range" min="1" max="16" value="5" data-i18n-label="brush.size" />
+        </div>
+        <!-- Telefonda live.ts seyrek kullanılan düğmeleri buraya taşır. -->
+        <div class="tools" id="tools" hidden><div class="extras" id="extras"></div></div>
+        <div class="shutter" id="shutter" hidden>
+          <button class="pad" id="open-tools" aria-expanded="false" aria-controls="tools" data-i18n="live.tools"></button>
         </div>
       </section>
 

@@ -224,13 +224,41 @@ async function mobile() {
   await page.waitForTimeout(600);
   check("mobil: dokunus calisti", (await page.getAttribute('[data-effect="uzat"]', "aria-pressed")) === "true");
   const overflow = await page.evaluate(() => [...document.querySelectorAll("#app button")].filter((b) => {
+    if (b.closest("#pads")) return false; // yana kayan sıra
     const r = b.getBoundingClientRect();
     return r.width && (r.left < 0 || r.right > innerWidth || r.bottom > innerHeight);
   }).map((b) => b.textContent));
   const rows = await page.evaluate(() => new Set([...document.querySelectorAll(".bar button")].filter((b) => b.offsetWidth).map((b) => b.getBoundingClientRect().top)).size);
+  const fill = await page.evaluate(() => { const c = document.getElementById("stage"); return (c.width / c.height) / (c.clientWidth / c.clientHeight); });
+  check("mobil: kamera ekrani dolduruyor", Math.abs(fill - 1) < 0.05, fill.toFixed(3));
+  const covered = await page.evaluate(() => { const r = document.querySelector(".deck").getBoundingClientRect(); return r.height / innerHeight; });
+  check("mobil: tuslar ekranin dortte birinden az", covered < 0.25, covered.toFixed(2));
   check("mobil: ust cubuk tek satir", rows === 1);
   check("mobil: tasma yok", overflow.length === 0, overflow.join());
   await page.screenshot({ path: `${OUT}/mobil-kamera.png` });
+  await page.tap("#clean");
+  check("mobil: siddet efekt kapaninca gizli", !(await page.isVisible("#strength")));
+  // Efekt sırasını kaydırmak efekt açmamalı.
+  const box = await page.locator('[data-effect="kopar"]').boundingBox();
+  const cdp = await page.context().newCDPSession(page);
+  const y = box.y + 20, x = box.x + 40;
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
+  for (let i = 1; i <= 12; i++) { await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: x - i * 14, y }] }); await page.waitForTimeout(16); }
+  await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await page.waitForTimeout(400);
+  const swipe = await page.evaluate(() => ({ kaydi: document.getElementById("pads").scrollLeft, acik: [...window.pikselik.engine.active] }));
+  check("mobil: kaydirmak efekt acmiyor", swipe.kaydi > 50 && swipe.acik.length === 0, JSON.stringify(swipe));
+  await page.screenshot({ path: `${OUT}/mobil-sade.png` });
+  await page.tap("#open-tools");
+  await page.screenshot({ path: `${OUT}/mobil-araclar.png` });
+  await page.tap("#rhythm");
+  check("mobil: arac secince panel kapandi", !(await page.isVisible("#tools")));
+  await page.tap("#record");
+  await page.waitForTimeout(1300);
+  await page.screenshot({ path: `${OUT}/mobil-kayit.png` });
+  await page.tap("#record");
+  await page.waitForSelector("#result[open]");
+  check("mobil: kayit alindi", true);
 }
 
 const noH264 = () => {

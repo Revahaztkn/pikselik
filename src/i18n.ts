@@ -60,6 +60,7 @@ const TEXT = {
   "src.screen": ["Ekran", "Screen"],
   "live.flip": ["Kamerayı çevir", "Flip camera"],
   "live.full": ["Tam ekran", "Full screen"],
+  "live.tools": ["Araçlar", "Tools"],
   "live.settings": ["Ayarlar", "Settings"],
   "live.fx": ["Efektler", "Effects"],
   "fx.uzat": ["Uzat", "Stretch"],

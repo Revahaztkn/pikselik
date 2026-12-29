@@ -27,6 +27,39 @@ let facing: "user" | "environment" = "user";
 let rhythm = false;
 let demoPlaysAlone = true;
 
+// ---------- Telefon düzeni ----------
+/** live.css'teki telefon kuralıyla aynı olmalı. */
+const phone = matchMedia("(max-width: 760px), (pointer: coarse)");
+/** Telefonda kamera, kenarda boşluk kalmasın diye ekranın oranını alır. */
+const screenRatio = () => canvas.clientWidth / canvas.clientHeight;
+/** Telefonda altta yalnızca efektler ve kayıt durur; gerisi Araçlar'a girer. */
+function arrangeControls() {
+  const small = phone.matches;
+  $("shutter").hidden = !small;
+  if (small) {
+    $("extras").append($("photo"), $("brush"), $("rhythm"));
+    $("tools").append($("sources"), $("presets"));
+    $("shutter").append($("record"), $("clean"));
+  } else {
+    showTools(false);
+    $("pads").append($("clean"), $("photo"), $("brush"), $("rhythm"), $("record"));
+    $("pads").after($("presets"));
+    document.querySelector(".bar")!.prepend($("sources"));
+  }
+}
+function showTools(open: boolean) {
+  $("tools").hidden = !open;
+  $("open-tools").setAttribute("aria-expanded", String(open));
+}
+phone.addEventListener("change", arrangeControls);
+arrangeControls();
+$("open-tools").addEventListener("click", () => showTools($("tools").hidden === true));
+// Seçim yapılınca ya da görüntüye dokununca kapanır.
+$("tools").addEventListener("click", (event) => {
+  if ((event.target as HTMLElement).closest("button")) showTools(false);
+});
+canvas.addEventListener("pointerdown", () => showTools(false));
+
 // ---------- Bildirim ----------
 engine.onError = () => notify(t("err.engine"));
 
@@ -90,16 +123,25 @@ async function activate(next: Source, video: HTMLVideoElement, mirrored: () => b
   document.querySelectorAll<HTMLElement>("[data-source]").forEach((button) =>
     button.setAttribute("aria-pressed", String(button.dataset.source === next)));
 
+  showTools(false);
+  document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content = "#0b0638";
+
   const ratio = video.videoWidth / video.videoHeight;
-  if (fromDemo) sourceRatio = ratio;
+  if (fromDemo) sourceRatio = next === "camera" && phone.matches ? screenRatio() : ratio;
   engine.setPainter(videoPainter(video, mirrored), !fromDemo && $<HTMLInputElement>("melt").checked);
   previousRelease();
   if (fromDemo) await fitStage();
   // Telefon yan çevrilince kamera karesi de döner.
-  video.addEventListener("resize", () => {
+  video.addEventListener("resize", async () => {
     const turned = video.videoWidth / video.videoHeight;
     if (source !== next || !turned || turned > 1 === sourceRatio > 1) return;
     sourceRatio = turned;
+    if (next === "camera" && phone.matches) {
+      // Ekranın dönmesi kameradan sonra bitebilir.
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      if (source !== next) return;
+      sourceRatio = screenRatio();
+    }
     if ($<HTMLSelectElement>("format").value === "auto") void fitStage();
   });
 }
@@ -226,6 +268,7 @@ addEventListener("drop", (event) => {
 
 // ---------- Efektler ----------
 const held = new Set<LiveFx>();
+const presses = new Map<LiveFx, { at: number; wasOn: boolean }>();
 let pulse: LiveFx | null = null;
 let pulseEnds = 0;
 let preset: PresetName | null = null;
@@ -247,6 +290,8 @@ function syncEffects() {
     pad.classList.toggle("on", on.has(effect));
     pad.setAttribute("aria-pressed", String(held.has(effect)));
   });
+  // Telefonda Şiddet yalnızca işe yararken görünür; kısa basışta yanıp sönmesin.
+  if (!presses.size) $("app").classList.toggle("fx-on", held.size > 0 || preset !== null || rhythm);
 }
 
 function setStrength(value: number) {
@@ -277,7 +322,6 @@ document.querySelectorAll<HTMLElement>("[data-preset]").forEach((button) => butt
 }));
 
 const TAP_MS = 250;
-const presses = new Map<LiveFx, { at: number; wasOn: boolean }>();
 function press(effect: LiveFx) {
   if (presses.has(effect)) return;
   presses.set(effect, { at: performance.now(), wasOn: held.has(effect) });
@@ -291,6 +335,14 @@ function release(effect: LiveFx) {
   if (!start) return;
   presses.delete(effect);
   if (start.wasOn || performance.now() - start.at > TAP_MS) held.delete(effect);
+  syncEffects();
+}
+/** Parmak efekt sırasını kaydırmaya başladıysa dokunuş sayılmaz. */
+function cancel(effect: LiveFx) {
+  const start = presses.get(effect);
+  if (!start) return;
+  presses.delete(effect);
+  if (!start.wasOn) held.delete(effect);
   syncEffects();
 }
 function clean() {
@@ -308,7 +360,7 @@ document.querySelectorAll<HTMLElement>("[data-effect]").forEach((pad) => {
     press(effect);
   });
   pad.addEventListener("pointerup", () => release(effect));
-  pad.addEventListener("pointercancel", () => release(effect));
+  pad.addEventListener("pointercancel", () => cancel(effect));
   pad.addEventListener("contextmenu", (event) => event.preventDefault());
   // Ekran okuyucu ve Enter/boşluk ile kullanım.
   pad.addEventListener("click", (event) => {
@@ -366,6 +418,7 @@ async function toggleRhythm() {
   }
   $("rhythm").classList.toggle("on", rhythm);
   $("rhythm").setAttribute("aria-pressed", String(rhythm));
+  syncEffects();
 }
 $("rhythm").addEventListener("click", toggleRhythm);
 

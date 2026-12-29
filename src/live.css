@@ -50,34 +50,74 @@ kbd { font: inherit; font-size: 13px; font-weight: 600; min-width: 22px; padding
   .pad { height: 54px; padding: 0 9px; gap: 7px; font-size: 16px; border: 3px solid var(--ink); margin: 0 -3px -3px 0; }
   .pad.on, .pad:active { outline-offset: -6px; }
 }
+/* Telefon: görüntü ekranı doldurur, tuşlar kamera uygulamasındaki gibi altta iki ince sıradır. */
 @media (max-width: 760px), (pointer: coarse) {
+  :root { --glass: rgb(11 6 56 / 0.66); }
   kbd { display: none; }
-  .deck { top: auto; bottom: max(12px, env(safe-area-inset-bottom)); }
-  .pads { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
-  .pad { justify-content: center; padding: 0 2px; font-size: 15px; line-height: 1.05; }
-  .tray { width: 100%; }
-  .tray .key { flex: 1; padding: 0 4px; }
-  .deck { gap: 8px; }
-  .strength { width: 100%; }
-  .strength input { flex: 1; }
-  .start { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 290px); inset-inline-end: var(--edge); }
-  .start .big:first-child, .start .second { min-height: 60px; font-size: 20px; padding: 0 18px; }
-  /* Fırça araçları açılınca tuşlar bir sıra yükselir. */
-  .deck:has(#brush-tools:not([hidden])) ~ .start { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 340px); }
+  html:has(#app.live), :has(> #app.live), #app.live { background: var(--ink); }
+  :has(> #app.live) #site { position: absolute; inset: 0 0 auto; background: linear-gradient(rgb(11 6 56 / 0.75), transparent); }
+  :has(> #app.live) #site.open { background: var(--ink); }
+  :has(> #app.live) .menu-toggle { background: none; }
+  .live .bar { top: 58px; }
+  .bar .key { background: var(--glass); }
+  #full { display: none; }
+
+  #app:not(.live) :is(.deck, .bar) { display: none; }
+  .deck { top: auto; bottom: max(14px, env(safe-area-inset-bottom)); gap: 10px; }
+  .pad { height: 44px; padding: 0 14px; gap: 8px; justify-content: center; font-size: 15px; font-weight: 600; background: var(--glass); color: var(--paper); white-space: nowrap; }
+  .pad.on, .pad:active, .pad[aria-expanded="true"] { background: var(--c); color: var(--ink); outline: 0; box-shadow: none; }
+
+  .pads { flex: 1 0 100%; flex-wrap: nowrap; gap: 6px; padding: 0; margin-inline: calc(var(--edge) * -1); padding-inline: var(--edge); scroll-padding-inline: var(--edge); background: none; overflow-x: auto; overscroll-behavior-x: contain; }
+  /* Devamı olan kenar solar; sıranın kaydığı anlaşılır. */
+  .pads { mask-image: linear-gradient(90deg, transparent, #000 20px calc(100% - 28px), transparent); }
+  .pads .pad { flex: none; touch-action: pan-x; }
+  .pads .pad::before { content: ""; width: 10px; height: 10px; background: var(--c); }
+  .pads .pad:is(.on, :active)::before { background: var(--ink); }
+
+  .shutter { flex: 1 0 100%; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
+  #open-tools { justify-self: start; }
+  #clean { justify-self: end; }
+  #record, #record:is(.on, :active) { height: 60px; min-width: 124px; padding: 0 20px; font-size: 18px; font-weight: 700; background: var(--red); color: var(--paper); border: 3px solid var(--paper); }
+  /* Araçlar'daki bir şey açık kaldıysa düğmesinden belli olsun. */
+  .deck:has(#extras [aria-pressed="true"], #presets [aria-pressed="true"]) #open-tools::after { content: ""; width: 10px; height: 10px; background: var(--mint); }
+
+  .tools { order: -1; flex: 1 0 100%; display: grid; gap: 10px; padding: 12px; background: rgb(11 6 56 / 0.9); }
+  .extras, .tools .group { display: flex; gap: 6px; }
+  .extras .pad, .tools .key { flex: 1; min-width: 0; height: 44px; padding: 0 6px; font-size: 15px; background: #2a2070; color: var(--paper); }
+  .extras .pad.on, .tools .key[aria-pressed="true"] { background: var(--paper); color: var(--ink); }
+  .tools .tray { flex-wrap: wrap; gap: 6px; background: none; }
+  .tools .tray span { flex: 1 0 100%; padding: 0; font-size: 14px; }
+
+  .strength, #brush-tools { order: -1; flex: 1 0 100%; background: var(--glass); }
+  #app:not(.fx-on) .strength { display: none; }
+  .strength input { flex: 1; min-width: 0; }
+  #brush-tools .key { flex: 1 0 auto; padding: 0 10px; background: none; }
+  #brush-tools .key[aria-pressed="true"] { background: var(--paper); }
+  #brush-tools input { flex: 1 1 60px; min-width: 50px; width: 60px; }
+
+  .start { inset-inline-end: var(--edge); }
+  .start .big, .start .big:first-child { flex: 1 0 100%; min-height: 60px; font-size: 20px; }
   /* Altta tuşlar var; bildirim onları örtmesin. */
-  #notice { bottom: auto; top: 116px; }
+  #notice { bottom: auto; top: 112px; }
 }
-/* Yan tutulan telefon: tuşlar iki sırada kalsın. */
-@media (pointer: coarse) and (max-height: 500px) {
-  .pads { grid-template-columns: repeat(6, 1fr); }
-  .pad { height: 40px; }
-  .tray, .strength { width: auto; flex: 1; }
-  .start { bottom: calc(max(12px, env(safe-area-inset-bottom)) + 150px); }
-  .start p { display: none; }
+@media (max-width: 760px), (pointer: coarse) {
+  @media (hover: none) { .pads { scrollbar-width: none; } }
 }
 @media (max-width: 760px) {
-  .bar { gap: 6px; }
-  .key { padding: 0 8px; font-size: 14px; }
-  .pad.on, .pad:active { box-shadow: 3px 5px 0 -1px var(--c), 5px 9px 0 -3px var(--c); }
-  #full { display: none; }
+  .key { padding: 0 12px; font-size: 14px; }
+}
+/* Yan tutulan telefon: efektler ve kayıt aynı sırada. */
+@media (pointer: coarse) and (max-height: 500px) {
+  .deck { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .pads { min-width: 0; margin-inline-end: 0; padding-inline-end: 28px; }
+  .shutter { display: flex; }
+  #record, #record:is(.on, :active) { height: 48px; min-width: 96px; }
+  .tools { grid-template-columns: 1fr 1fr; align-items: end; }
+  .tools .tray { grid-column: 1 / -1; }
+  .tools .tray span { flex: none; padding-inline-end: 8px; }
+  .tools, .strength, #brush-tools { grid-column: 1 / -1; }
+  .fx-on .deck:has(#brush-tools:not([hidden])) .strength { grid-column: 1; }
+  .fx-on #brush-tools { grid-column: 2; }
+  .start .big, .start .big:first-child { flex: 1; min-height: 52px; }
+  .start p { display: none; }
 }

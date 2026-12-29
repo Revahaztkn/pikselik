@@ -32,6 +32,7 @@ export const ja: Texts = {
   "src.screen": "画面",
   "live.flip": "カメラ切替",
   "live.full": "全画面",
+  "live.tools": "ツール",
   "live.settings": "設定",
   "live.fx": "エフェクト",
   "fx.uzat": "のばす",

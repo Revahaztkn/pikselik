@@ -32,6 +32,7 @@ export const ar: Texts = {
   "src.screen": "الشاشة",
   "live.flip": "تبديل الكاميرا",
   "live.full": "ملء الشاشة",
+  "live.tools": "الأدوات",
   "live.settings": "الإعدادات",
   "live.fx": "المؤثرات",
   "fx.uzat": "تمديد",

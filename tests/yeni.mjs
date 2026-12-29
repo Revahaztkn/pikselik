@@ -164,17 +164,23 @@ async function phones() {
     const page = await open(name, "live.html", { viewport, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     await page.waitForFunction(() => window.pikselik.engine.stats.decoded > 5);
     await page.screenshot({ path: `${OUT}/yeni-${name}-acilis.png` });
-    check(`telefon ${name}: acilis ust dugmeleri ortmuyor`, await page.evaluate(() =>
-      document.getElementById("start").getBoundingClientRect().top >= document.querySelector(".bar").getBoundingClientRect().bottom));
-    await page.evaluate(() => (document.getElementById("start").hidden = true));
+    check(`telefon ${name}: acilis ust dugmeleri ortmuyor`, await page.evaluate(() => { const r = document.getElementById("start").getBoundingClientRect(); return r.top >= 52 && r.bottom <= innerHeight; }));
+    await page.setInputFiles("#video-file", ["public/ornek/yuz.mp4"]);
+    await page.waitForSelector(".live");
+    await page.tap("#open-tools");
+    const hidden = await page.evaluate(() => [...document.querySelectorAll("#tools button")].filter((b) => { const r = b.getBoundingClientRect(); return b.offsetWidth && (r.top < 0 || r.right > innerWidth || b.scrollWidth > b.clientWidth + 1); }).map((b) => b.textContent));
+    check(`telefon ${name}: araclar sigiyor`, hidden.length === 0, hidden.join());
+    await page.screenshot({ path: `${OUT}/yeni-${name}-araclar.png` });
     await page.tap("#brush");
+    await page.tap('[data-effect="uzat"]');
     await page.evaluate(() => (document.getElementById("notice").hidden = true));
     await page.screenshot({ path: `${OUT}/yeni-${name}.png` });
     const bad = await page.evaluate(() => {
-      const all = [...document.querySelectorAll("#app button, #app input")].filter((b) => b.offsetWidth);
+      const all = [...document.querySelectorAll("#app button, #app input")].filter((b) => b.offsetWidth && !b.closest("#pads"));
       const box = (e) => e.getBoundingClientRect();
       const out = all.filter((b) => { const r = box(b); return r.left < 0 || r.right > innerWidth || r.bottom > innerHeight || b.scrollWidth > b.clientWidth + 1; });
       const overlap = Math.max(...[...document.querySelectorAll(".bar .key")].map((e) => box(e).bottom)) > box(document.querySelector(".deck")).top;
+      if (box(document.getElementById("pads")).width < innerWidth * 0.4) out.push(document.getElementById("pads"));
       return [...out.map((b) => b.textContent || b.id), ...(overlap ? ["ust uste"] : [])];
     });
     check(`telefon ${name}: tasma yok`, bad.length === 0, bad.join());

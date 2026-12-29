@@ -18,7 +18,7 @@ const overflow = () => {
   const out = [];
   if (document.documentElement.scrollWidth > innerWidth) out.push("sayfa");
   for (const e of document.querySelectorAll("button, select, a, h1, h2, label, .tray span")) {
-    if (!e.offsetWidth || e.closest("#strip")) continue;
+    if (!e.offsetWidth || e.closest("#strip") || (innerWidth < 761 && e.closest("#pads"))) continue;
     const r = e.getBoundingClientRect();
     if (r.left < -1 || r.right > innerWidth + 1 || (e.scrollWidth > e.clientWidth + 1 || (e.tagName === "BUTTON" && e.scrollHeight > e.clientHeight + 2)) && getComputedStyle(e).display !== "inline") out.push(e.textContent.trim().slice(0, 24) || e.id);
   }
@@ -46,7 +46,15 @@ async function language(lang) {
       }
       if (path === "live.html") {
         await page.waitForFunction(() => window.pikselik.engine.stats.decoded > 3);
-        if (phone) await page.tap("#brush");
+        if (phone) {
+          await page.setInputFiles("#video-file", ["public/ornek/yuz.mp4"]);
+          await page.waitForSelector(".live");
+          await page.tap("#open-tools");
+          const wide = await page.evaluate(overflow);
+          check(`${name}: araclar`, wide.length === 0, wide.join(" | "));
+          await page.screenshot({ path: `${OUT}/dil-${name}-araclar.png` });
+          await page.tap("#brush");
+        }
         if (size === "genis") {
           // Kiril/Arap/kana düzeninde de aynı tuş çalışmalı.
           const [key, code, effect] = { tr: ["u", "KeyU", "uzat"], en: ["s", "KeyS", "uzat"], ru: ["ы", "KeyS", "uzat"], ar: ["س", "KeyS", "uzat"], ja: ["Process", "KeyS", "uzat"] }[lang];
